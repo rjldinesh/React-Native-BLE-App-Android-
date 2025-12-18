@@ -1,97 +1,194 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# RNBleTestApp
 
-# Getting Started
+> **React Native + Native Android BLE Test Application (Android only)**
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Author:** Dinesh R
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 📌 Overview
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+`RNBleTestApp` is a **developer-focused test project** that demonstrates how to implement **Bluetooth Low Energy (BLE)** functionality in a **React Native** application by delegating all BLE-critical logic to **native Android (Kotlin)**.
 
-```sh
-# Using npm
-npm start
+The project is designed to work around **Android BLE background limitations** by handling scanning, advertising, GATT server/client, and long-running operations entirely on the native side, while keeping the React Native layer thin and reliable.
 
-# OR using Yarn
-yarn start
+This repository is intended for **learning, experimentation, and architectural reference**, not as a production-ready BLE SDK.
+
+---
+
+## 🎯 Goals
+
+* Demonstrate **React Native ↔ Android Native BLE integration**
+* Keep all BLE logic out of JavaScript
+* Support background BLE scanning and advertising
+* Provide a clean and understandable BLE architecture
+* Serve as a reference for developers building BLE-heavy apps
+
+---
+
+## 🧱 Architecture
+
+```
+React Native (UI Layer)
+   |
+   | NativeModules + EventEmitter
+   v
+Native Android (Kotlin)
+   |
+   ├── BLE Scanning
+   ├── BLE Advertising
+   ├── GATT Server / Client
+   ├── Foreground & Background Services
+   └── Shared Preferences
 ```
 
-## Step 2: Build and run your app
+### Key Design Principles
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+* ❌ No BLE logic in JavaScript
+* ✅ All BLE operations handled in Kotlin
+* ✅ JS only triggers actions and listens to events
+* ✅ Designed to minimize Android background restrictions
 
-### Android
+---
 
-```sh
-# Using npm
-npm run android
+## 📁 Project Structure
 
-# OR using Yarn
-yarn android
+```
+android/app/src/main/java/com/rnbletestapp
+├── ble
+│   ├── TestAdvertiseBle.kt      # BLE advertising logic
+│   ├── TestBleScanner.kt        # BLE scanning logic
+│   ├── TestGattClient.kt        # GATT client implementation
+│   ├── TestGattServer.kt        # GATT server implementation
+│   └── TestUuids.kt             # BLE UUID constants
+│
+├── pref
+│   └── Preferences.kt           # SharedPreferences helper
+│
+├── service
+│   ├── LocatorScanService.kt    # Foreground/background scan service
+│   └── Notifier.kt              # Notification helper
+│
+├── RNBleNativeModule.kt         # React Native native module
+├── RNBleNativePackage.kt        # Module registration
+├── MainActivity.kt
+└── MainApplication.kt
 ```
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## 🔗 React Native Bridge
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+The native BLE layer is exposed to React Native using a custom native module:
 
-```sh
-bundle install
+```ts
+NativeModules.RNBleNative
 ```
 
-Then, and every time you update your native dependencies, run:
+### High-Level Capabilities
 
-```sh
-bundle exec pod install
+* Start / stop BLE advertising
+* Start / stop BLE scanning
+* Start / stop GATT server
+* Connect to BLE device and send messages
+* Bluetooth adapter state checks
+* Android SDK version access
+* Emit native events to JavaScript
+
+The JavaScript layer intentionally remains minimal to avoid BLE instability.
+
+---
+
+## 📡 Native → JS Events
+
+Native Android emits events using `NativeEventEmitter`.
+
+Typical events include:
+
+* Scan results
+* Device connection updates
+* Message delivery status
+* Error or compatibility states
+
+---
+
+## 🛠️ Development Setup
+
+### Prerequisites
+
+* Node.js >= 18
+* React Native CLI
+* Android Studio
+* Physical Android device with BLE support
+
+> ⚠️ BLE scanning and advertising are unreliable on emulators. A real device is required.
+
+---
+
+### Install Dependencies
+
+```bash
+npm install
+# or
+yarn install
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+---
 
-```sh
-# Using npm
-npm run ios
+### Run the App (Android)
 
-# OR using Yarn
-yarn ios
+```bash
+npx react-native run-android
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🔐 Android Permissions
 
-## Step 3: Modify your app
+This project supports modern Android BLE permission requirements:
 
-Now that you have successfully run the app, let's make changes!
+* `BLUETOOTH_SCAN`
+* `BLUETOOTH_ADVERTISE`
+* `BLUETOOTH_CONNECT`
+* `ACCESS_FINE_LOCATION`
+* Foreground service permissions (for background scanning)
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Android 12+ permission handling is fully considered.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+---
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## ⚠️ Important Notes
 
-## Congratulations! :tada:
+* This is a **test / reference project**
+* Not optimized for battery usage
+* Not hardened for production security
+* BLE behavior varies by device manufacturer
+* Background BLE reliability depends on OEM restrictions
 
-You've successfully run and modified your React Native App. :partying_face:
+---
 
-### Now what?
+## 🧪 Intended Use Cases
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+* BLE proof-of-concepts
+* Learning React Native native modules
+* Testing Android BLE background behavior
+* Reference architecture for BLE-based apps
 
-# Troubleshooting
+---
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## 📄 License
 
-# Learn More
+This project is provided for **educational and development purposes**.
 
-To learn more about React Native, take a look at the following resources:
+You are free to use, modify, and adapt it at your own risk.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+---
+
+## 👤 Author
+
+**Dinesh R**
+Android & React Native Developer
+
+---
+
+> If you plan to publish this repository publicly, consider sanitizing UUIDs, device identifiers, and any environment-specific values.
